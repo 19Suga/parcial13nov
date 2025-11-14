@@ -1,0 +1,56 @@
+ARQUITECTURA SELECCIONADA
+
+Se utilizó una arquitectura sencilla basada en API REST con ASP.NET Core y Entity Framework Core
+para cumplir los requerimientos del sistema de inventarios.
+
+Capas principales:
+
+1. Capa de Presentación (API / Controladores)
+   - Archivo: Controllers/ProductosController.cs
+   - Expone los métodos solicitados mediante endpoints HTTP:
+       * Listar productos          -> GET    /api/productos
+       * Crear productos           -> POST   /api/productos
+       * Editar productos          -> PUT    /api/productos/{id}
+       * Eliminar productos        -> DELETE /api/productos/{id}
+       * Ordenar por categoría     -> GET    /api/productos/ordenados-por-categoria
+       * Buscar por nombre         -> GET    /api/productos/buscar?nombre=...
+       * Listar por proveedor      -> GET    /api/productos/proveedor/{idProveedor}
+
+2. Capa de Dominio (Entidades)
+   - Archivos: Models/Producto.cs, Models/Categoria.cs, Models/Proveedor.cs
+   - Representan las entidades indicadas en el enunciado:
+       * Producto: Id, Nombre, DescripcionCorta, Precio, Stock, IdCategoria y IdProveedor.
+       * Categoria: Id, Nombre, Descripcion.
+       * Proveedor: Id, RazonSocial, Contacto.
+   - Se agregan las propiedades de navegación necesarias para que EF Core pueda
+     relacionar productos con categorías y proveedores.
+
+3. Capa de Acceso a Datos (Persistencia)
+   - Archivo: Data/InventarioContext.cs
+   - Implementa un DbContext de Entity Framework Core utilizando una base de datos
+     en memoria (UseInMemoryDatabase). Para el examen es suficiente porque:
+       * No requiere instalar SQL Server.
+       * Permite crear, leer, actualizar y eliminar datos fácilmente.
+       * Permite probar el API sólo ejecutando el proyecto y usando Swagger.
+
+Ventajas de esta arquitectura:
+
+- Separación de responsabilidades:
+  Cada capa tiene una única responsabilidad (controladores para la lógica HTTP,
+  modelos para los datos y contexto para la persistencia).
+
+- Bajo acoplamiento:
+  El controlador depende de una abstracción de contexto (InventarioContext) que
+  se inyecta mediante Inyección de Dependencias. Es fácil cambiar la base de datos
+  (por ejemplo, de InMemory a SQL Server) sin modificar la lógica del controlador.
+
+- Facilidad para pruebas:
+  Al usar InMemoryDatabase se puede ejecutar el proyecto tal como está y probar todos
+  los métodos desde Swagger UI, lo que simplifica la demostración del funcionamiento.
+
+Cómo ejecutar:
+
+1. Abrir la solución en Visual Studio 2022 o superior.
+2. Seleccionar el proyecto 'nov13parcial' como proyecto de inicio.
+3. Ejecutar (F5). Se abrirá automáticamente Swagger.
+4. Usar los endpoints de 'Productos' para probar todas las operaciones solicitadas.
